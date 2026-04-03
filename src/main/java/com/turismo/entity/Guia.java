@@ -1,4 +1,4 @@
-package com.turismo.model;
+package com.turismo.entity;
 
 import java.util.List;
 import jakarta.persistence.*;

@@ -1,4 +1,4 @@
-package com.turismo.model;
+package com.turismo.entity;
 
 import java.math.BigDecimal;
 import java.util.Date;
