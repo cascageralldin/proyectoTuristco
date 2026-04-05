@@ -1,8 +1,8 @@
 package com.turismo.service;
 
-import org.springframework.data.domain.Page;
-import com.turismo.DTO.Respuesta.ClienteCargoResponse;
+import com.turismo.DTO.response.ClienteCargoResponse;
 import com.turismo.entity.ClienteCargo;
+import org.springframework.data.domain.Page;
 import java.util.List;
 
 public interface IClienteCargoService {

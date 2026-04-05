@@ -1,5 +1,8 @@
 package com.turismo.repository;
 
-public interface IGuiaRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+import com.turismo.entity.Guia;
+
+public interface IGuiaRepository extends JpaRepository<Guia, Integer> {
 
 }

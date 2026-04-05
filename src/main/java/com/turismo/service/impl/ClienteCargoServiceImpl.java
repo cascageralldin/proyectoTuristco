@@ -1,6 +1,6 @@
 package com.turismo.service.impl;
 
-import com.turismo.DTO.Respuesta.ClienteCargoResponse;
+import com.turismo.DTO.response.ClienteCargoResponse;
 import com.turismo.Util.ModelMapperUtil;
 import com.turismo.entity.ClienteCargo;
 import com.turismo.repository.IClienteCargoRepository;
@@ -16,16 +16,13 @@ import java.util.List;
 public class ClienteCargoServiceImpl implements IClienteCargoService {
 	private final IClienteCargoRepository repository;
 	 
-    // Paginación igual que PersonServiceImpl del profesor
     @Override
     public Page<ClienteCargoResponse> page(Integer page, Integer size) {
-        Pageable pageable = PageRequest.of(
-                page, size,
+        Pageable pageable = PageRequest.of(page, size,
                 Sort.by(
                         new Sort.Order(Sort.Direction.ASC, "apellido"),
                         new Sort.Order(Sort.Direction.ASC, "nombre")
-                )
-        );
+                ));
         Page<ClienteCargo> clientes = repository.findAll(pageable);
         return clientes.map(c -> ModelMapperUtil.convertTo(c, ClienteCargoResponse.class));
     }

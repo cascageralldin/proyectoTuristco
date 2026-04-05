@@ -1,5 +1,8 @@
 package com.turismo.repository;
 
-public interface IPagoRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+import com.turismo.entity.Pago;
+
+public interface IPagoRepository extends JpaRepository<Pago, Integer>{
 
 }
