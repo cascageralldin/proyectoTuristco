@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Reserva Turística</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; color: #333; }
+        .header { background: #1a73e8; color: white; padding: 16px 24px; font-size: 20px; font-weight: 500; }
+        .app { padding: 20px 24px; max-width: 1200px; margin: 0 auto; }
+        .nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+        .nav button { padding: 9px 18px; border-radius: 8px; border: 1px solid #ddd; background: white; color: #333; cursor: pointer; font-size: 14px; }
+        .nav button.active { background: #1a73e8; color: white; border-color: #1a73e8; }
+        .nav button:hover { background: #e8f0fe; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card { background: white; border: 1px solid #ddd; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 12px; color: #666; font-weight: 500; }
+        .form-group input, .form-group select {
+            padding: 9px 12px; border-radius: 8px; border: 1px solid #ddd;
+            background: #fafafa; color: #333; font-size: 14px;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none; border-color: #1a73e8; background: white;
+        }
+        .btn-primary {
+            padding: 10px 22px; background: #1a73e8; color: white;
+            border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500;
+        }
+        .btn-primary:hover { background: #1557b0; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { text-align: left; padding: 10px 14px; border-bottom: 2px solid #eee; color: #666; font-weight: 500; }
+        td { padding: 10px 14px; border-bottom: 1px solid #f0f0f0; color: #333; }
+        tr:hover td { background: #f8f9ff; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+        .badge-success { background: #e6f4ea; color: #137333; }
+        .badge-warning { background: #fef7e0; color: #b06000; }
+        .badge-info { background: #e8f0fe; color: #1a73e8; }
+        .badge-danger { background: #fce8e6; color: #c5221f; }
+        .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+        .metric { background: white; border: 1px solid #ddd; border-radius: 10px; padding: 16px; }
+        .metric-label { font-size: 12px; color: #666; margin-bottom: 6px; }
+        .metric-value { font-size: 26px; font-weight: 500; color: #1a73e8; }
+        .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-top: 10px; }
+        .msg-ok { background: #e6f4ea; color: #137333; }
+        .msg-err { background: #fce8e6; color: #c5221f; }
+        .section-title { font-size: 16px; font-weight: 500; color: #333; margin-bottom: 16px; }
+        .total-box {
+            background: #e6f4ea; border-radius: 8px; padding: 14px 18px;
+            margin-top: 12px; font-size: 20px; font-weight: 500; color: #137333;
+        }
+        .empty { text-align: center; padding: 30px; color: #999; font-size: 14px; }
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .metrics { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">Sistema de Reserva Turistica - Ucayali</div>
+
+<div class="app">
+    <div class="nav">
+        <button class="active" onclick="show('dashboard', this)">Dashboard</button>
+        <button onclick="show('guias', this)">Guias</button>
+        <button onclick="show('tours', this)">Tours</button>
+        <button onclick="show('clientes', this)">Clientes</button>
+        <button onclick="show('pagos', this)">Pagos</button>
+        <button onclick="show('reservas', this)">Reservas</button>
+        <button onclick="show('nueva-reserva', this)">+ Nueva Reserva</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="section active">
+        <div class="metrics">
+            <div class="metric"><div class="metric-label">Total Guias</div><div class="metric-value" id="m-guias">-</div></div>
+            <div class="metric"><div class="metric-label">Total Tours</div><div class="metric-value" id="m-tours">-</div></div>
+            <div class="metric"><div class="metric-label">Total Clientes</div><div class="metric-value" id="m-clientes">-</div></div>
+            <div class="metric"><div class="metric-label">Total Reservas</div><div class="metric-value" id="m-reservas">-</div></div>
+        </div>
+        <div class="card">
+            <p class="section-title">Ultimas reservas</p>
+            <div class="table-wrap">
+                <table id="tbl-dashboard">
+                    <thead><tr><th>ID</th><th>Cliente</th><th>Adultos</th><th>Niños</th><th>Total</th><th>Fecha</th><th>Pago</th></tr></thead>
+                    <tbody><tr><td colspan="7" class="empty">Cargando...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- GUIAS -->
+    <div id="guias" class="section">
+        <div class="card">
+            <p class="section-title">Registrar guia</p>
+            <div class="form-grid">
+                <div class="form-group"><label>Nombre</label><input id="g-nombre" placeholder="Carlos"/></div>
+                <div class="form-group"><label>Apellido</label><input id="g-apellido" placeholder="Quispe"/></div>
+                <div class="form-group"><label>DNI</label><input id="g-dni" placeholder="12345678" maxlength="8"/></div>
+                <div class="form-group"><label>Celular</label><input id="g-celular" placeholder="987654321" maxlength="9"/></div>
+                <div class="form-group"><label>Empresa</label><input id="g-empresa" placeholder="Tours Peru SAC"/></div>
+                <div class="form-group"><label>Pago (S/.)</label><input id="g-pago" type="number" placeholder="150.50"/></div>
+            </div>
+            <button class="btn-primary" onclick="crearGuia()">Registrar Guia</button>
+            <div id="msg-guia"></div>
+        </div>
+        <div class="card">
+            <p class="section-title">Lista de guias</p>
+            <div class="table-wrap">
+                <table id="tbl-guias">
+                    <thead><tr><th>ID</th><th>Nombre</th><th>Apellido</th><th>DNI</th><th>Celular</th><th>Empresa</th><th>Pago</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOURS -->
+    <div id="tours" class="section">
+        <div class="card">
+            <p class="section-title">Registrar tour</p>
+            <div class="form-grid">
+                <div class="form-group"><label>Nombre del tour</label><input id="t-nombre" placeholder="Cataratas de Aguaytia"/></div>
+                <div class="form-group"><label>Duracion</label><input id="t-duracion" placeholder="8 horas"/></div>
+                <div class="form-group" style="grid-column: span 2"><label>Descripcion</label><input id="t-desc" placeholder="Visita a las cataratas..."/></div>
+                <div class="form-group" style="grid-column: span 2"><label>Servicios</label><input id="t-servicios" placeholder="Transporte, guia, almuerzo"/></div>
+            </div>
+            <button class="btn-primary" onclick="crearTour()">Registrar Tour</button>
+            <div id="msg-tour"></div>
+        </div>
+        <div class="card">
+            <p class="section-title">Lista de tours</p>
+            <div class="table-wrap">
+                <table id="tbl-tours">
+                    <thead><tr><th>ID</th><th>Nombre</th><th>Duracion</th><th>Descripcion</th><th>Servicios</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div id="clientes" class="section">
+        <div class="card">
+            <p class="section-title">Registrar cliente</p>
+            <div class="form-grid">
+                <div class="form-group"><label>Nombre</label><input id="c-nombre" placeholder="Maria"/></div>
+                <div class="form-group"><label>Apellido</label><input id="c-apellido" placeholder="Flores"/></div>
+                <div class="form-group"><label>DNI</label><input id="c-dni" placeholder="12345678" maxlength="8"/></div>
+                <div class="form-group"><label>Celular</label><input id="c-celular" placeholder="956789012" maxlength="9"/></div>
+                <div class="form-group"><label>Correo</label><input id="c-correo" placeholder="maria@gmail.com"/></div>
+                <div class="form-group"><label>Edad</label><input id="c-edad" type="number" placeholder="30"/></div>
+            </div>
+            <button class="btn-primary" onclick="crearCliente()">Registrar Cliente</button>
+            <div id="msg-cliente"></div>
+        </div>
+        <div class="card">
+            <p class="section-title">Lista de clientes</p>
+            <div class="table-wrap">
+                <table id="tbl-clientes">
+                    <thead><tr><th>ID</th><th>Nombre</th><th>Apellido</th><th>DNI</th><th>Celular</th><th>Correo</th><th>Edad</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGOS -->
+    <div id="pagos" class="section">
+        <div class="card">
+            <p class="section-title">Registrar pago</p>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Metodo de pago</label>
+                    <select id="p-metodo">
+                        <option>EFECTIVO</option>
+                        <option>YAPE</option>
+                        <option>PLIN</option>
+                        <option>TARJETA</option>
+                        <option>TRANSFERENCIA</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Estado</label>
+                    <select id="p-estado">
+                        <option>PENDIENTE</option>
+                        <option>PAGADO</option>
+                        <option>CANCELADO</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-primary" onclick="crearPago()">Registrar Pago</button>
+            <div id="msg-pago"></div>
+        </div>
+        <div class="card">
+            <p class="section-title">Lista de pagos</p>
+            <div class="table-wrap">
+                <table id="tbl-pagos">
+                    <thead><tr><th>ID</th><th>Metodo</th><th>Estado</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESERVAS -->
+    <div id="reservas" class="section">
+        <div class="card">
+            <p class="section-title">Lista de reservas</p>
+            <div class="table-wrap">
+                <table id="tbl-reservas">
+                    <thead><tr><th>ID</th><th>Cliente</th><th>Adultos</th><th>Niños</th><th>Precio Adulto</th><th>Precio Niño</th><th>Total</th><th>Fecha</th><th>Metodo Pago</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- NUEVA RESERVA -->
+    <div id="nueva-reserva" class="section">
+        <div class="card">
+            <p class="section-title">Crear nueva reserva</p>
+            <div class="form-grid">
+                <div class="form-group"><label>Cliente</label><select id="r-cliente"></select></div>
+                <div class="form-group"><label>Tour + Guia</label><select id="r-toursguia"></select></div>
+                <div class="form-group"><label>Pago</label><select id="r-pago"></select></div>
+                <div class="form-group"><label>Cantidad Adultos</label><input id="r-adultos" type="number" value="1" min="0" oninput="calcTotal()"/></div>
+                <div class="form-group"><label>Cantidad Niños</label><input id="r-ninos" type="number" value="0" min="0" oninput="calcTotal()"/></div>
+                <div class="form-group"><label>Precio Adulto (S/.)</label><input id="r-precio-adulto" type="number" value="150" oninput="calcTotal()"/></div>
+                <div class="form-group"><label>Precio Niño (S/.)</label><input id="r-precio-nino" type="number" value="75" oninput="calcTotal()"/></div>
+            </div>
+            <div class="total-box">Total estimado: S/. <span id="r-total">150.00</span></div>
+            <br/>
+            <button class="btn-primary" onclick="crearReserva()">Crear Reserva</button>
+            <div id="msg-reserva"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const BASE = 'http://localhost:8080/api/v1';
+
+    async function get(url) {
+        try {
+            const r = await fetch(BASE + url);
+            return await r.json();
+        } catch(e) { return []; }
+    }
+
+    async function post(url, data) {
+        try {
+            const r = await fetch(BASE + url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            return { ok: r.ok, data: await r.json() };
+        } catch(e) { return { ok: false, data: null }; }
+    }
+
+    function show(id, btn) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+        if(id === 'dashboard') loadDashboard();
+        if(id === 'guias') loadGuias();
+        if(id === 'tours') loadTours();
+        if(id === 'clientes') loadClientes();
+        if(id === 'pagos') loadPagos();
+        if(id === 'reservas') loadReservas();
+        if(id === 'nueva-reserva') loadSelects();
+    }
+
+    function msg(id, ok, text) {
+        document.getElementById(id).innerHTML =
+            `<div class="msg ${ok ? 'msg-ok' : 'msg-err'}">${text}</div>`;
+        setTimeout(() => { document.getElementById(id).innerHTML = ''; }, 3000);
+    }
+
+    function fillTable(id, rows) {
+        document.querySelector('#' + id + ' tbody').innerHTML =
+            rows || '<tr><td colspan="10" class="empty">No hay datos</td></tr>';
+    }
+
+    async function loadDashboard() {
+        const [g, t, c, r] = await Promise.all([
+            get('/guias'), get('/tours'), get('/clientes'), get('/reservas')
+        ]);
+        document.getElementById('m-guias').textContent = Array.isArray(g) ? g.length : 0;
+        document.getElementById('m-tours').textContent = Array.isArray(t) ? t.length : 0;
+        document.getElementById('m-clientes').textContent = Array.isArray(c) ? c.length : 0;
+        document.getElementById('m-reservas').textContent = Array.isArray(r) ? r.length : 0;
+        const rows = Array.isArray(r) ? r.slice().reverse().slice(0, 10).map(x => `
+            <tr>
+                <td>${x.idreserva}</td>
+                <td>${x.cliente?.nombre || ''} ${x.cliente?.apellido || ''}</td>
+                <td>${x.cantidadAdulto}</td>
+                <td>${x.cantidadNino}</td>
+                <td><strong>S/. ${parseFloat(x.totalReserva || 0).toFixed(2)}</strong></td>
+                <td>${x.fechaReserva || ''}</td>
+                <td><span class="badge badge-info">${x.pago?.metodoPago || '-'}</span></td>
+            </tr>`).join('') : '';
+        fillTable('tbl-dashboard', rows);
+    }
+
+    async function loadGuias() {
+        const data = await get('/guias');
+        const rows = Array.isArray(data) ? data.map(x => `
+            <tr>
+                <td>${x.idguia}</td><td>${x.nombreGuia}</td><td>${x.apellidoGuia}</td>
+                <td>${x.dniGuia}</td><td>${x.celular}</td><td>${x.empresa}</td>
+                <td>S/. ${x.pago}</td>
+            </tr>`).join('') : '';
+        fillTable('tbl-guias', rows);
+    }
+
+    async function loadTours() {
+        const data = await get('/tours');
+        const rows = Array.isArray(data) ? data.map(x => `
+            <tr>
+                <td>${x.idtours}</td><td>${x.nombreTours}</td>
+                <td>${x.duracionTours || '-'}</td><td>${x.descripcion || '-'}</td>
+                <td>${x.servicios || '-'}</td>
+            </tr>`).join('') : '';
+        fillTable('tbl-tours', rows);
+    }
+
+    async function loadClientes() {
+        const data = await get('/clientes');
+        const rows = Array.isArray(data) ? data.map(x => `
+            <tr>
+                <td>${x.idcliente}</td><td>${x.nombre}</td><td>${x.apellido}</td>
+                <td>${x.dni}</td><td>${x.celular}</td><td>${x.correo}</td><td>${x.edad}</td>
+            </tr>`).join('') : '';
+        fillTable('tbl-clientes', rows);
+    }
+
+    async function loadPagos() {
+        const data = await get('/pagos');
+        const rows = Array.isArray(data) ? data.map(x => `
+            <tr>
+                <td>${x.idpago}</td>
+                <td><span class="badge badge-info">${x.metodoPago}</span></td>
+                <td><span class="badge ${x.estadoPago === 'PAGADO' ? 'badge-success' : x.estadoPago === 'CANCELADO' ? 'badge-danger' : 'badge-warning'}">${x.estadoPago}</span></td>
+            </tr>`).join('') : '';
+        fillTable('tbl-pagos', rows);
+    }
+
+    async function loadReservas() {
+        const data = await get('/reservas');
+        const rows = Array.isArray(data) ? data.map(x => `
+            <tr>
+                <td>${x.idreserva}</td>
+                <td>${x.cliente?.nombre || ''} ${x.cliente?.apellido || ''}</td>
+                <td>${x.cantidadAdulto}</td>
+                <td>${x.cantidadNino}</td>
+                <td>S/. ${parseFloat(x.precioAdulto || 0).toFixed(2)}</td>
+                <td>S/. ${parseFloat(x.precioMenores || 0).toFixed(2)}</td>
+                <td><strong>S/. ${parseFloat(x.totalReserva || 0).toFixed(2)}</strong></td>
+                <td>${x.fechaReserva || ''}</td>
+                <td><span class="badge badge-info">${x.pago?.metodoPago || '-'}</span></td>
+            </tr>`).join('') : '';
+        fillTable('tbl-reservas', rows);
+    }
+
+    async function loadSelects() {
+        const [clientes, toursguia, pagos] = await Promise.all([
+            get('/clientes'), get('/toursguia'), get('/pagos')
+        ]);
+        document.getElementById('r-cliente').innerHTML =
+            Array.isArray(clientes) ? clientes.map(x =>
+                `<option value="${x.idcliente}">${x.nombre} ${x.apellido} (ID: ${x.idcliente})</option>`
+            ).join('') : '';
+        document.getElementById('r-toursguia').innerHTML =
+            Array.isArray(toursguia) ? toursguia.map(x =>
+                `<option value="${x.id}">Tour: ${x.tours?.nombreTours || x.tours?.idtours} | Guia: ${x.guia?.nombreGuia || x.guia?.idguia} (ID: ${x.id})</option>`
+            ).join('') : '';
+        document.getElementById('r-pago').innerHTML =
+            Array.isArray(pagos) ? pagos.map(x =>
+                `<option value="${x.idpago}">${x.metodoPago} - ${x.estadoPago} (ID: ${x.idpago})</option>`
+            ).join('') : '';
+    }
+
+    function calcTotal() {
+        const a  = parseFloat(document.getElementById('r-adultos').value) || 0;
+        const n  = parseFloat(document.getElementById('r-ninos').value) || 0;
+        const pa = parseFloat(document.getElementById('r-precio-adulto').value) || 0;
+        const pn = parseFloat(document.getElementById('r-precio-nino').value) || 0;
+        document.getElementById('r-total').textContent = ((a * pa) + (n * pn)).toFixed(2);
+    }
+
+    async function crearGuia() {
+        const r = await post('/guias', {
+            nombreGuia:   document.getElementById('g-nombre').value,
+            apellidoGuia: document.getElementById('g-apellido').value,
+            dniGuia:      document.getElementById('g-dni').value,
+            celular:      document.getElementById('g-celular').value,
+            empresa:      document.getElementById('g-empresa').value,
+            pago:         parseFloat(document.getElementById('g-pago').value)
+        });
+        msg('msg-guia', r.ok, r.ok ? '✔ Guia registrado correctamente' : '✘ Error al registrar guia');
+        if(r.ok) loadGuias();
+    }
+
+    async function crearTour() {
+        const r = await post('/tours', {
+            nombreTours:  document.getElementById('t-nombre').value,
+            descripcion:  document.getElementById('t-desc').value,
+            servicios:    document.getElementById('t-servicios').value,
+            duracionTours: document.getElementById('t-duracion').value
+        });
+        msg('msg-tour', r.ok, r.ok ? '✔ Tour registrado correctamente' : '✘ Error al registrar tour');
+        if(r.ok) loadTours();
+    }
+
+    async function crearCliente() {
+        const r = await post('/clientes', {
+            nombre:   document.getElementById('c-nombre').value,
+            apellido: document.getElementById('c-apellido').value,
+            dni:      document.getElementById('c-dni').value,
+            celular:  document.getElementById('c-celular').value,
+            correo:   document.getElementById('c-correo').value,
+            edad:     parseInt(document.getElementById('c-edad').value)
+        });
+        msg('msg-cliente', r.ok, r.ok ? '✔ Cliente registrado correctamente' : '✘ Error al registrar cliente');
+        if(r.ok) loadClientes();
+    }
+
+    async function crearPago() {
+        const r = await post('/pagos', {
+            metodoPago: document.getElementById('p-metodo').value,
+            estadoPago: document.getElementById('p-estado').value
+        });
+        msg('msg-pago', r.ok, r.ok ? '✔ Pago registrado correctamente' : '✘ Error al registrar pago');
+        if(r.ok) loadPagos();
+    }
+
+    async function crearReserva() {
+        const adultos = parseInt(document.getElementById('r-adultos').value) || 0;
+        const ninos   = parseInt(document.getElementById('r-ninos').value) || 0;
+        const pa      = parseFloat(document.getElementById('r-precio-adulto').value) || 0;
+        const pn      = parseFloat(document.getElementById('r-precio-nino').value) || 0;
+        const r = await post('/reservas', {
+            cantidadAdulto:  adultos,
+            cantidadNino:    ninos,
+            precioAdulto:    pa,
+            precioMenores:   pn,
+            cliente:         { idcliente: parseInt(document.getElementById('r-cliente').value) },
+            toursGuia:       { id: parseInt(document.getElementById('r-toursguia').value) },
+            pago:            { idpago: parseInt(document.getElementById('r-pago').value) }
+        });
+        msg('msg-reserva', r.ok,
+            r.ok ? `✔ Reserva creada exitosamente! Total: S/. ${((adultos*pa)+(ninos*pn)).toFixed(2)}`
+                 : '✘ Error al crear la reserva. Verifica los datos.');
+        if(r.ok) loadSelects();
+    }
+
+    loadDashboard();
+</script>
+</body>
+</html>

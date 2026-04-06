@@ -1,5 +1,7 @@
 package com.turismo.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -22,6 +24,7 @@ public class Pago {
 	@Column(name = "estado_pago", nullable = false)
 	private String estadoPago;
 
+	@JsonIgnore
 	@OneToOne(mappedBy = "pago", cascade = CascadeType.ALL)
 	private Reserva reserva;
 

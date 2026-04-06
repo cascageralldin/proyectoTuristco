@@ -2,6 +2,9 @@ package com.turismo.entity;
 
 import java.util.Date;
 import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -32,6 +35,7 @@ public class Tours {
 	@Column(name = "fecha_tours")
 	private Date fechaTours;
 
+	@JsonIgnore
 	@Column(name = "duracion_tours", length = 50)
 	private String duracionTours;
 
